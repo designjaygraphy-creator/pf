@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Da Young Son | Portfolio Admin (Backend)</title>
+  <title>Da Young Son | Portfolio Bulk Upload &amp; Auto-Classifier</title>
   <style>
     :root {
       --bg-primary: #0b0c0e;
@@ -14,6 +14,8 @@
       --text-secondary: #9ba1ab;
       --accent: #3b82f6;
       --accent-hover: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
       --danger: #ef4444;
     }
 
@@ -29,10 +31,13 @@
       border-bottom: 1px solid var(--border-color);
       background: var(--bg-secondary);
       padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -42,101 +47,221 @@
     }
 
     .title-wrap strong { font-size: 1.05rem; }
-    .title-wrap span { color: var(--accent); font-size: 0.85rem; margin-left: 0.4rem; }
+    .title-wrap span { color: var(--accent); font-size: 0.85rem; margin-left: 0.45rem; }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 1.75rem 1.5rem; }
 
     .panel {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
+      padding: 1.4rem;
+      margin-bottom: 1.4rem;
     }
 
-    .panel h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 0.85rem; }
+    .panel-desc { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1rem; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
     }
 
-    .field { display: flex; flex-direction: column; gap: 0.35rem; }
-    .field label { font-size: 0.82rem; color: var(--text-secondary); }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field label { font-size: 0.8rem; color: var(--text-secondary); }
     .field input, .field select, .field textarea {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
-      padding: 0.6rem 0.75rem;
+      padding: 0.55rem 0.7rem;
       border-radius: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-family: inherit;
     }
-    .field textarea { min-height: 76px; resize: vertical; }
+
+    .dropzone {
+      border: 2px dashed #334155;
+      background: rgba(24, 27, 32, 0.7);
+      border-radius: 10px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .dropzone strong { display: block; font-size: 1.02rem; margin-bottom: 0.35rem; }
+    .dropzone p { font-size: 0.84rem; color: var(--text-secondary); }
+
+    .rule-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .pill code { color: #93c5fd; }
 
     .btn {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 0.62rem 1.15rem;
+      padding: 0.6rem 1.1rem;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
     }
     .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-ghost {
       background: transparent;
       color: var(--text-primary);
       border: 1px solid var(--border-color);
-      padding: 0.6rem 1rem;
+      padding: 0.58rem 0.95rem;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
     }
+    .btn-ghost:hover { border-color: var(--accent); }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
+      background: rgba(239, 68, 68, 0.15);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 0.42rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.82rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 5px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
-    .btn-edit {
+    .status-bar {
+      margin-top: 0.85rem;
+      font-size: 0.86rem;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.65rem;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .queue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: 260px 1fr auto;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .thumb-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+    .thumb-slot {
+      aspect-ratio: 3 / 4;
+      background: #0d0f13;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+    .thumb-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-tag {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      right: 2px;
+      background: rgba(11, 12, 14, 0.82);
+      font-size: 0.62rem;
+      padding: 1px 3px;
+      border-radius: 2px;
+      color: #e2e8f0;
+    }
+
+    .queue-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .badge-state {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
       background: rgba(59, 130, 246, 0.16);
       color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      padding: 0.42rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
+      white-space: nowrap;
     }
+    .badge-state.done { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-state.err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 
-    .status { margin-top: 0.8rem; font-size: 0.88rem; color: #93c5fd; }
-
-    .item-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .item-list { display: flex; flex-direction: column; gap: 0.75rem; }
     .item-row {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 1rem 1.2rem;
+      padding: 0.85rem 1.1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 0.8rem;
     }
-    .item-meta p { font-size: 0.84rem; color: var(--text-secondary); }
-    .item-actions { display: flex; gap: 0.5rem; }
+    .item-meta p { font-size: 0.82rem; color: var(--text-secondary); }
+
+    @media (max-width: 820px) {
+      .queue-card { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -144,100 +269,81 @@
     <div class="header-inner">
       <div class="title-wrap">
         <strong>Da Young Son</strong>
-        <span>Portfolio Backend Manager</span>
+        <span>Bulk Upload &amp; Auto-Classifier</span>
       </div>
-      <a href="./da_pf.html" class="btn-ghost">포트폴리오 사이트 보기 &rarr;</a>
+      <div style="display: flex; gap: 0.5rem;">
+        <a href="./index.html" class="btn-ghost">포트폴리오 사이트 보기 &rarr;</a>
+      </div>
     </div>
   </header>
 
   <main class="container">
     <div class="panel">
-      <h2>1. Supabase 연결 설정</h2>
+      <h2>1. Supabase 연결 &amp; 기본 메타데이터</h2>
       <div class="form-grid">
         <div class="field">
           <label for="sbUrl">Project URL</label>
-          <input id="sbUrl" type="text" placeholder="https://hbgbbqvmlmtsubpptdkg.supabase.co" />
+          <input id="sbUrl" type="text" />
         </div>
         <div class="field">
           <label for="sbKey">anon public Key</label>
-          <input id="sbKey" type="password" placeholder="eyJ..." />
+          <input id="sbKey" type="password" />
         </div>
         <div class="field">
           <label for="sbBucket">Storage Bucket</label>
           <input id="sbBucket" type="text" value="portfolio-images" />
         </div>
+        <div class="field">
+          <label for="defaultRole">기본 담당 역할</label>
+          <input id="defaultRole" type="text" value="Digital Matte Painter" />
+        </div>
+        <div class="field">
+          <label for="defaultTools">기본 사용 툴</label>
+          <input id="defaultTools" type="text" value="Photoshop, Nuke, Blender" />
+        </div>
       </div>
-      <div style="margin-top: 1rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
-        <button type="button" class="btn" id="connectBtn">연결 및 목록 불러오기</button>
-        <button type="button" class="btn-ghost" id="newBtn">새 프로젝트 작성 모드로 전환</button>
+      <div class="status-bar">
+        <span id="status">연결 준비 중...</span>
+        <button type="button" class="btn-ghost" id="connectBtn">DB 목록 새로고침</button>
       </div>
-      <div class="status" id="status">Supabase 키를 입력하고 연결하세요.</div>
     </div>
 
-    <form class="panel" id="editorForm">
-      <h2 id="formHeading">2. 새 프로젝트 등록</h2>
-      <input type="hidden" id="editingId" />
-      <div class="form-grid">
-        <div class="field">
-          <label for="title">프로젝트 제목 *</label>
-          <input id="title" type="text" required placeholder="예: Highland Citadel — Set Extension" />
-        </div>
-        <div class="field">
-          <label for="category">카테고리</label>
-          <select id="category">
-            <option value="set-extension">Set Extension</option>
-            <option value="full-matte">Full Matte</option>
-            <option value="3d-env">3D / 2.5D Environment</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="role">담당 역할</label>
-          <input id="role" type="text" value="Digital Matte Painter" />
-        </div>
-        <div class="field">
-          <label for="tools">사용 툴</label>
-          <input id="tools" type="text" value="Photoshop, Nuke, Blender" />
-        </div>
-        <div class="field">
-          <label for="resolution">해상도</label>
-          <input id="resolution" type="text" value="4096 × 2160 (4K)" />
-        </div>
-        <div class="field">
-          <label for="beforeFile">Before 이미지 (Original Plate)</label>
-          <input id="beforeFile" type="file" accept="image/*" />
-        </div>
-        <div class="field">
-          <label for="afterFile">After 이미지 (Final DMP)</label>
-          <input id="afterFile" type="file" accept="image/*" />
-        </div>
+    <div class="panel">
+      <h2>2. 이미지 대량 드래그 &amp; 자동 분류</h2>
+      <p class="panel-desc">
+        수십 장의 파일을 한 번에 끌어다 놓거나 폴더 전체를 선택하면, <strong>파일명과 이미지 비율(세로 2:3 vs 가로 16:9)</strong>을 분석해 같은 작품끼리 묶고 역할(Poster / Before / After), 연도, 카테고리를 자동으로 채웁니다.
+      </p>
+
+      <div class="dropzone" id="dropzone">
+        <strong>여기에 포트폴리오 이미지 여러 장을 드래그하거나 클릭해서 선택하세요</strong>
+        <p>지원 규칙 예시: <code>DunePart2_2024_poster.jpg</code>, <code>DunePart2_before.jpg</code>, <code>DunePart2_after_setext.jpg</code></p>
+        <input id="bulkInput" type="file" accept="image/*" multiple style="display: none;" />
       </div>
 
-      <div class="form-grid" style="margin-top: 1rem;">
-        <div class="field">
-          <label for="summary">한 줄 요약</label>
-          <textarea id="summary"></textarea>
-        </div>
-        <div class="field">
-          <label for="step1">Step 01 설명</label>
-          <textarea id="step1"></textarea>
-        </div>
-        <div class="field">
-          <label for="step2">Step 02 설명</label>
-          <textarea id="step2"></textarea>
-        </div>
-        <div class="field">
-          <label for="step3">Step 03 설명</label>
-          <textarea id="step3"></textarea>
-        </div>
+      <div style="margin-top: 0.85rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+        <button type="button" class="btn-ghost" id="selectFolderBtn">폴더 통째로 선택하기</button>
+        <input id="folderInput" type="file" webkitdirectory directory multiple style="display: none;" />
+        <button type="button" class="btn" id="uploadAllBtn" disabled>대기열 전체 일괄 업로드 (0건)</button>
+        <button type="button" class="btn-ghost" id="clearQueueBtn">대기열 비우기</button>
       </div>
 
-      <div style="margin-top: 1.2rem; display: flex; gap: 0.6rem;">
-        <button type="submit" class="btn" id="submitBtn">저장 및 이미지 업로드</button>
+      <div class="rule-pills">
+        <span class="pill">세로 비율(높이 &gt; 너비) 또는 <code>_poster</code> &rarr; <strong>Poster 자동 지정</strong></span>
+        <span class="pill"><code>_before</code> / <code>_plate</code> / <code>_orig</code> &rarr; <strong>Before 자동 지정</strong></span>
+        <span class="pill"><code>_after</code> / <code>_final</code> / <code>_dmp</code> &rarr; <strong>After 자동 지정</strong></span>
+        <span class="pill"><code>_full</code> &rarr; Full Matte / <code>_3d</code> &rarr; 3D Env / 그 외 &rarr; Set Extension</span>
+        <span class="pill">파일명 내 <code>2014~2029</code> &rarr; <strong>개봉 연도 자동 추출</strong></span>
       </div>
-    </form>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="queue-list" id="queueList"></div>
+    </div>
 
     <div class="panel">
-      <h2>3. 등록된 프로젝트 관리</h2>
+      <h2>3. Supabase에 등록된 포트폴리오 (<span id="dbCount">0</span>건)</h2>
       <div class="item-list" id="adminList"></div>
     </div>
   </main>
@@ -252,178 +358,355 @@
     const keyEl = document.getElementById("sbKey");
     const bucketEl = document.getElementById("sbBucket");
     const statusEl = document.getElementById("status");
-    const listEl = document.getElementById("adminList");
+    const queueListEl = document.getElementById("queueList");
+    const adminListEl = document.getElementById("adminList");
+    const uploadAllBtn = document.getElementById("uploadAllBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
 
     urlEl.value = localStorage.getItem("dmp_sb_url") || DEFAULT_URL;
-    const savedKey = localStorage.getItem("dmp_sb_key") || DEFAULT_KEY;
-    if (savedKey && savedKey !== "여기에_복사한_anon_public_key_입력") keyEl.value = savedKey;
+    keyEl.value = localStorage.getItem("dmp_sb_key") || DEFAULT_KEY;
     bucketEl.value = localStorage.getItem("dmp_sb_bucket") || "portfolio-images";
 
     let supabase = null;
-    let items = [];
-    let currentEditItem = null;
+    let queueGroups = [];
+    let dbItems = [];
 
-    function initClient(showMsg = true) {
+    function initClient() {
       const url = (urlEl.value || "").trim() || DEFAULT_URL;
       const key = (keyEl.value || "").trim() || DEFAULT_KEY;
       const bucket = (bucketEl.value || "portfolio-images").trim();
-
       localStorage.setItem("dmp_sb_url", url);
+      localStorage.setItem("dmp_sb_key", key);
       localStorage.setItem("dmp_sb_bucket", bucket);
-      if (key && key !== "여기에_복사한_anon_public_key_입력") localStorage.setItem("dmp_sb_key", key);
-
-      if (!url || !key || key === "여기에_복사한_anon_public_key_입력") {
-        supabase = null;
-        if (showMsg) statusEl.textContent = "anon public key를 입력해 주세요.";
-        return false;
-      }
-
       supabase = createClient(url, key);
-      if (showMsg) statusEl.textContent = `연결됨 (Bucket: ${bucket})`;
-      return true;
+      statusEl.textContent = `Supabase 연결됨 (Bucket: ${bucket})`;
+      return supabase;
     }
 
-    async function fetchItems() {
-      if (!supabase) return;
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) {
-        statusEl.textContent = `불러오기 실패: ${error.message}`;
-        return;
-      }
-      items = data || [];
-      renderAdminList();
+    function readImageDimensions(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          resolve({ width: img.naturalWidth, height: img.naturalHeight, previewUrl: url });
+        };
+        img.onerror = () => {
+          resolve({ width: 1920, height: 1080, previewUrl: url });
+        };
+        img.src = url;
+      });
     }
 
-    function renderAdminList() {
-      if (!items.length) {
-        listEl.innerHTML = `<p style="color: var(--text-secondary); font-size: 0.9rem;">등록된 프로젝트가 없습니다.</p>`;
+    function classifyFilename(rawName, width, height, folderName = "") {
+      const base = rawName.replace(/\.[^.]+$/, "");
+      const combined = `${folderName} ${base}`.toLowerCase();
+
+      // 1. 역할(poster / before / after) 판별
+      let slot = "after";
+      if (/(poster|cover|keyart|vertical|포스터)/i.test(base) || height > width * 1.15) {
+        slot = "poster";
+      } else if (/(before|plate|orig|original|raw|clean|원본|비포)/i.test(base)) {
+        slot = "before";
+      } else if (/(after|final|dmp|comp|finished|완성|애프터)/i.test(base)) {
+        slot = "after";
+      }
+
+      // 2. 카테고리 자동 판별
+      let category = "set-extension";
+      if (/(full[-_ ]?matte|fullmatte|fullcg|풀매트)/i.test(combined)) {
+        category = "full-matte";
+      } else if (/(3d|2\.5d|env|environment|projection|maya|blender|unreal|ue5)/i.test(combined)) {
+        category = "3d-env";
+      } else if (/(set[-_ ]?ext|extension|matte|dmp)/i.test(combined)) {
+        category = "set-extension";
+      }
+
+      // 3. 연도 자동 추출 (2010 ~ 2029)
+      const yearMatch = `${folderName} ${base}`.match(/(20[12]\d)/);
+      const releaseYear = yearMatch ? yearMatch[1] : "";
+
+      // 4. 작품 그룹 키 및 제목 정제
+      let clean = (folderName && folderName !== "portfolio" ? folderName : base)
+        .replace(/(20[12]\d)/g, "")
+        .replace(/[-_ .]*(poster|cover|keyart|vertical|before|plate|orig|original|raw|after|final|dmp|comp|finished|set[-_ ]?ext|set[-_ ]?extension|full[-_ ]?matte|3d|2\.5d|env|environment|shot\d+|sh\d+|v\d+)[-_ .]*/gi, " ")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!clean) clean = base;
+
+      const title = clean
+        .split(" ")
+        .map((w) => (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
+        .join(" ");
+
+      const groupKey = clean.toLowerCase().replace(/[^a-z0-9가-힣]/g, "") || base.toLowerCase();
+
+      return { slot, category, releaseYear, title, groupKey, resolution: `${width} × ${height}` };
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+
+      statusEl.textContent = `${files.length}개 이미지 분석 및 자동 분류 중...`;
+
+      for (const file of files) {
+        const relParts = (file.webkitRelativePath || "").split("/");
+        const folderName = relParts.length >= 2 ? relParts[relParts.length - 2] : "";
+        const { width, height, previewUrl } = await readImageDimensions(file);
+        const info = classifyFilename(file.name, width, height, folderName);
+
+        let group = queueGroups.find((g) => g.groupKey === info.groupKey);
+        if (!group) {
+          group = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            groupKey: info.groupKey,
+            title: info.title,
+            releaseYear: info.releaseYear,
+            category: info.category,
+            role: document.getElementById("defaultRole").value.trim() || "Digital Matte Painter",
+            tools: document.getElementById("defaultTools").value.trim() || "Photoshop, Nuke, Blender",
+            resolution: info.resolution,
+            summary: `${info.title} — ${info.category} 작업 샷입니다.`,
+            poster: null,
+            before: null,
+            after: null,
+            status: "대기 중"
+          };
+          queueGroups.push(group);
+        }
+
+        if (!group.releaseYear && info.releaseYear) group.releaseYear = info.releaseYear;
+        if (info.category !== "set-extension") group.category = info.category;
+
+        // 같은 슬롯이 이미 차 있으면 비어있는 슬롯으로 보조 배정
+        let targetSlot = info.slot;
+        if (group[targetSlot]) {
+          if (!group.after) targetSlot = "after";
+          else if (!group.before) targetSlot = "before";
+          else if (!group.poster) targetSlot = "poster";
+        }
+        group[targetSlot] = { file, previewUrl, name: file.name };
+        if (targetSlot === "after") group.resolution = info.resolution;
+      }
+
+      renderQueue();
+      statusEl.textContent = `자동 분류 완료: 총 ${queueGroups.length}개 프로젝트 그룹으로 묶였습니다. 필요시 수정 후 일괄 업로드하세요.`;
+    }
+
+    function renderQueue() {
+      uploadAllBtn.disabled = queueGroups.length === 0;
+      uploadAllBtn.textContent = `대기열 전체 일괄 업로드 (${queueGroups.length}건)`;
+
+      if (!queueGroups.length) {
+        queueListEl.innerHTML = "";
         return;
       }
-      listEl.innerHTML = items.map((item) => `
-        <div class="item-row">
-          <div class="item-meta">
-            <strong>${item.title}</strong>
-            <p>${item.category} &bull; ${item.tools || ""}</p>
+
+      queueListEl.innerHTML = queueGroups.map((g, idx) => `
+        <div class="queue-card" data-idx="${idx}">
+          <div class="thumb-trio">
+            <div class="thumb-slot">
+              ${g.poster ? `<img src="${g.poster.previewUrl}" alt="Poster" />` : "Poster 없음"}
+              <span class="thumb-tag">POSTER</span>
+            </div>
+            <div class="thumb-slot">
+              ${g.before ? `<img src="${g.before.previewUrl}" alt="Before" />` : "Before 없음"}
+              <span class="thumb-tag">BEFORE</span>
+            </div>
+            <div class="thumb-slot">
+              ${g.after ? `<img src="${g.after.previewUrl}" alt="After" />` : "After 없음"}
+              <span class="thumb-tag">AFTER</span>
+            </div>
           </div>
-          <div class="item-actions">
-            <button type="button" class="btn-edit" data-edit="${item.id}">수정</button>
-            <button type="button" class="btn-danger" data-del="${item.id}">삭제</button>
+
+          <div class="queue-fields">
+            <div class="field">
+              <label>자동 추출 제목</label>
+              <input type="text" data-field="title" data-idx="${idx}" value="${g.title}" />
+            </div>
+            <div class="field">
+              <label>개봉 연도</label>
+              <input type="text" data-field="releaseYear" data-idx="${idx}" value="${g.releaseYear}" placeholder="2026" />
+            </div>
+            <div class="field">
+              <label>자동 분류 카테고리</label>
+              <select data-field="category" data-idx="${idx}">
+                <option value="set-extension" ${g.category === "set-extension" ? "selected" : ""}>Set Extension</option>
+                <option value="full-matte" ${g.category === "full-matte" ? "selected" : ""}>Full Matte</option>
+                <option value="3d-env" ${g.category === "3d-env" ? "selected" : ""}>3D / 2.5D Environment</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>해상도 / 툴</label>
+              <input type="text" data-field="tools" data-idx="${idx}" value="${g.tools}" />
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+            <span class="badge-state ${g.status === "완료" ? "done" : g.status.startsWith("오류") ? "err" : ""}">${g.status}</span>
+            <button type="button" class="btn-danger" data-remove="${idx}">제외</button>
           </div>
         </div>
       `).join("");
 
-      listEl.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = items.find((x) => String(x.id) === String(btn.dataset.edit));
-          if (!target) return;
-          currentEditItem = target;
-          document.getElementById("editingId").value = target.id;
-          document.getElementById("formHeading").textContent = `2. 프로젝트 수정 — ${target.title}`;
-          document.getElementById("title").value = target.title || "";
-          document.getElementById("category").value = target.category || "set-extension";
-          document.getElementById("role").value = target.role || "";
-          document.getElementById("tools").value = target.tools || "";
-          document.getElementById("resolution").value = target.resolution || "";
-          document.getElementById("summary").value = target.summary || "";
-          document.getElementById("step1").value = target.step1_desc || "";
-          document.getElementById("step2").value = target.step2_desc || "";
-          document.getElementById("step3").value = target.step3_desc || "";
-          document.getElementById("editorForm").scrollIntoView({ behavior: "smooth" });
+      queueListEl.querySelectorAll("[data-field]").forEach((el) => {
+        el.addEventListener("change", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const f = e.target.dataset.field;
+          queueGroups[i][f] = e.target.value;
         });
       });
 
-      listEl.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!supabase) return;
-          if (!confirm("이 프로젝트를 삭제하시겠습니까?")) return;
-          const { error } = await supabase.from("projects").delete().eq("id", btn.dataset.del);
-          if (error) {
-            statusEl.textContent = `삭제 실패: ${error.message}`;
-            return;
-          }
-          statusEl.textContent = "삭제되었습니다.";
-          await fetchItems();
+      queueListEl.querySelectorAll("[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          queueGroups.splice(Number(btn.dataset.remove), 1);
+          renderQueue();
         });
       });
     }
 
-    async function uploadFile(file, folder) {
-      if (!file) return null;
+    async function uploadSingleFile(fileObj, folder) {
+      if (!fileObj || !fileObj.file) return null;
       const bucket = (bucketEl.value || "portfolio-images").trim();
-      const ext = file.name.split(".").pop() || "jpg";
+      const ext = fileObj.file.name.split(".").pop() || "jpg";
       const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false });
+      const { error } = await supabase.storage.from(bucket).upload(path, fileObj.file, { upsert: false });
       if (error) throw error;
       const { data } = supabase.storage.from(bucket).getPublicUrl(path);
       return data.publicUrl;
     }
 
-    function resetEditor() {
-      currentEditItem = null;
-      document.getElementById("editingId").value = "";
-      document.getElementById("formHeading").textContent = "2. 새 프로젝트 등록";
-      document.getElementById("editorForm").reset();
-    }
+    async function uploadAllQueue() {
+      if (!queueGroups.length) return;
+      initClient();
+      uploadAllBtn.disabled = true;
+      progressWrap.style.display = "block";
+      progressBar.style.width = "0%";
 
-    document.getElementById("connectBtn").addEventListener("click", async () => {
-      if (initClient(true)) await fetchItems();
-    });
+      let completed = 0;
+      for (let i = 0; i < queueGroups.length; i++) {
+        const g = queueGroups[i];
+        if (g.status === "완료") {
+          completed++;
+          continue;
+        }
+        g.status = "업로드 중...";
+        renderQueue();
 
-    document.getElementById("newBtn").addEventListener("click", resetEditor);
+        try {
+          const posterUrl = await uploadSingleFile(g.poster, "posters");
+          const beforeUrl = await uploadSingleFile(g.before, "before");
+          const afterUrl = await uploadSingleFile(g.after, "after");
 
-    document.getElementById("editorForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!initClient(false)) {
-        statusEl.textContent = "먼저 Supabase Project URL과 anon public key를 입력해 주세요.";
-        return;
-      }
+          const payload = {
+            title: g.title.trim() || "Untitled Shot",
+            release_year: g.releaseYear.trim(),
+            category: g.category,
+            role: g.role,
+            tools: g.tools,
+            resolution: g.resolution,
+            summary: g.summary,
+            poster_url: posterUrl || afterUrl || beforeUrl,
+            before_url: beforeUrl || afterUrl || posterUrl,
+            after_url: afterUrl || beforeUrl || posterUrl,
+            step1_desc: "촬영 플레이트 클린업 및 컬러 키 설정",
+            step2_desc: "3D 프록시 모델링 및 2.5D 카메라 프로젝션",
+            step3_desc: "디지털 매트 페인팅 오버페인트 및 대기 원근 합성"
+          };
 
-      try {
-        statusEl.textContent = "저장 중...";
-        const beforeFile = document.getElementById("beforeFile").files[0];
-        const afterFile = document.getElementById("afterFile").files[0];
-
-        const uploadedBefore = await uploadFile(beforeFile, "before");
-        const uploadedAfter = await uploadFile(afterFile, "after");
-
-        const payload = {
-          title: document.getElementById("title").value.trim(),
-          category: document.getElementById("category").value,
-          role: document.getElementById("role").value.trim(),
-          tools: document.getElementById("tools").value.trim(),
-          resolution: document.getElementById("resolution").value.trim(),
-          summary: document.getElementById("summary").value.trim(),
-          step1_desc: document.getElementById("step1").value.trim(),
-          step2_desc: document.getElementById("step2").value.trim(),
-          step3_desc: document.getElementById("step3").value.trim(),
-          before_url: uploadedBefore || (currentEditItem ? currentEditItem.before_url : null),
-          after_url: uploadedAfter || (currentEditItem ? currentEditItem.after_url : null)
-        };
-
-        const editId = document.getElementById("editingId").value;
-        if (editId) {
-          const { error } = await supabase.from("projects").update(payload).eq("id", editId);
-          if (error) throw error;
-          statusEl.textContent = "프로젝트가 수정되었습니다.";
-        } else {
           const { error } = await supabase.from("projects").insert([payload]);
           if (error) throw error;
-          statusEl.textContent = "새 프로젝트가 등록되었습니다.";
+
+          g.status = "완료";
+          completed++;
+        } catch (err) {
+          g.status = `오류: ${err.message}`;
         }
 
-        resetEditor();
-        await fetchItems();
-      } catch (err) {
-        statusEl.textContent = `오류: ${err.message}`;
+        progressBar.style.width = `${Math.round(((i + 1) / queueGroups.length) * 100)}%`;
+        renderQueue();
       }
+
+      statusEl.textContent = `일괄 업로드 완료: ${completed} / ${queueGroups.length}건 성공`;
+      uploadAllBtn.disabled = false;
+      await fetchDbItems();
+    }
+
+    async function fetchDbItems() {
+      if (!supabase) initClient();
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) {
+        statusEl.textContent = `목록 조회 실패: ${error.message}`;
+        return;
+      }
+      dbItems = data || [];
+      document.getElementById("dbCount").textContent = dbItems.length;
+      adminListEl.innerHTML = dbItems.map((item) => `
+        <div class="item-row">
+          <div class="item-meta">
+            <strong>${item.title} ${item.release_year ? `(${item.release_year})` : ""}</strong>
+            <p>${item.category} &bull; ${item.resolution || ""} &bull; ${item.tools || ""}</p>
+          </div>
+          <button type="button" class="btn-danger" data-del="${item.id}">삭제</button>
+        </div>
+      `).join("");
+
+      adminListEl.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("이 항목을 삭제하시겠습니까?")) return;
+          const { error: delErr } = await supabase.from("projects").delete().eq("id", btn.dataset.del);
+          if (delErr) {
+            statusEl.textContent = `삭제 실패: ${delErr.message}`;
+            return;
+          }
+          await fetchDbItems();
+        });
+      });
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const bulkInput = document.getElementById("bulkInput");
+    const folderInput = document.getElementById("folderInput");
+
+    dropzone.addEventListener("click", () => bulkInput.click());
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      await handleFiles(e.dataTransfer.files);
     });
 
-    if (initClient(false)) {
-      await fetchItems();
-    }
+    bulkInput.addEventListener("change", async (e) => {
+      await handleFiles(e.target.files);
+      bulkInput.value = "";
+    });
+
+    document.getElementById("selectFolderBtn").addEventListener("click", () => folderInput.click());
+    folderInput.addEventListener("change", async (e) => {
+      await handleFiles(e.target.files);
+      folderInput.value = "";
+    });
+
+    uploadAllBtn.addEventListener("click", uploadAllQueue);
+    document.getElementById("clearQueueBtn").addEventListener("click", () => {
+      queueGroups = [];
+      progressWrap.style.display = "none";
+      renderQueue();
+    });
+    document.getElementById("connectBtn").addEventListener("click", fetchDbItems);
+
+    initClient();
+    await fetchDbItems();
   </script>
 </body>
 </html>
