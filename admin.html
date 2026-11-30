@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Da Young Son | Portfolio Bulk Upload &amp; Auto-Classifier</title>
+  <title>Da Young Son | Bulk Upload, Filename Rules &amp; AI Vision</title>
   <style>
     :root {
       --bg-primary: #0b0c0e;
@@ -15,7 +15,6 @@
       --accent: #3b82f6;
       --accent-hover: #60a5fa;
       --success: #22c55e;
-      --warning: #f59e0b;
       --danger: #ef4444;
     }
 
@@ -59,7 +58,7 @@
       margin-bottom: 1.4rem;
     }
 
-    .panel h2 { font-size: 1.1rem; margin-bottom: 0.85rem; }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
     .panel-desc { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1rem; }
 
     .form-grid {
@@ -79,12 +78,13 @@
       font-size: 0.88rem;
       font-family: inherit;
     }
+    .field textarea { min-height: 82px; resize: vertical; }
 
     .dropzone {
       border: 2px dashed #334155;
       background: rgba(24, 27, 32, 0.7);
       border-radius: 10px;
-      padding: 2.2rem 1.5rem;
+      padding: 2rem 1.5rem;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
@@ -93,32 +93,16 @@
       border-color: var(--accent);
       background: rgba(59, 130, 246, 0.08);
     }
-    .dropzone strong { display: block; font-size: 1.02rem; margin-bottom: 0.35rem; }
-    .dropzone p { font-size: 0.84rem; color: var(--text-secondary); }
-
-    .rule-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1rem;
-    }
-    .pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 5px;
-      padding: 0.3rem 0.65rem;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-    .pill code { color: #93c5fd; }
+    .dropzone strong { display: block; font-size: 1rem; margin-bottom: 0.3rem; }
+    .dropzone p { font-size: 0.83rem; color: var(--text-secondary); }
 
     .btn {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 0.6rem 1.1rem;
+      padding: 0.58rem 1.05rem;
       border-radius: 6px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -133,9 +117,9 @@
       background: transparent;
       color: var(--text-primary);
       border: 1px solid var(--border-color);
-      padding: 0.58rem 0.95rem;
+      padding: 0.55rem 0.9rem;
       border-radius: 6px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
@@ -146,7 +130,7 @@
       background: rgba(239, 68, 68, 0.15);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 0.38rem 0.7rem;
+      padding: 0.36rem 0.68rem;
       border-radius: 5px;
       font-size: 0.78rem;
       cursor: pointer;
@@ -191,7 +175,7 @@
       border-radius: 8px;
       padding: 1rem;
       display: grid;
-      grid-template-columns: 260px 1fr auto;
+      grid-template-columns: 250px 1fr auto;
       gap: 1rem;
       align-items: start;
     }
@@ -230,7 +214,7 @@
 
     .queue-fields {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 0.65rem;
     }
 
@@ -269,7 +253,7 @@
     <div class="header-inner">
       <div class="title-wrap">
         <strong>Da Young Son</strong>
-        <span>Bulk Upload &amp; Auto-Classifier</span>
+        <span>Bulk Upload &bull; Filename Rules &bull; AI Vision</span>
       </div>
       <div style="display: flex; gap: 0.5rem;">
         <a href="./index.html" class="btn-ghost">포트폴리오 사이트 보기 &rarr;</a>
@@ -279,14 +263,14 @@
 
   <main class="container">
     <div class="panel">
-      <h2>1. Supabase 연결 &amp; 기본 메타데이터</h2>
+      <h2>1. Supabase &amp; Gemini AI Vision 연결 설정</h2>
       <div class="form-grid">
         <div class="field">
-          <label for="sbUrl">Project URL</label>
+          <label for="sbUrl">Supabase Project URL</label>
           <input id="sbUrl" type="text" />
         </div>
         <div class="field">
-          <label for="sbKey">anon public Key</label>
+          <label for="sbKey">Supabase anon public Key</label>
           <input id="sbKey" type="password" />
         </div>
         <div class="field">
@@ -294,12 +278,8 @@
           <input id="sbBucket" type="text" value="portfolio-images" />
         </div>
         <div class="field">
-          <label for="defaultRole">기본 담당 역할</label>
-          <input id="defaultRole" type="text" value="Digital Matte Painter" />
-        </div>
-        <div class="field">
-          <label for="defaultTools">기본 사용 툴</label>
-          <input id="defaultTools" type="text" value="Photoshop, Nuke, Blender" />
+          <label for="geminiKey">Gemini API Key (AI 비전 자동 설명·분류용)</label>
+          <input id="geminiKey" type="password" placeholder="AIzaSy..." />
         </div>
       </div>
       <div class="status-bar">
@@ -309,30 +289,39 @@
     </div>
 
     <div class="panel">
-      <h2>2. 이미지 대량 드래그 &amp; 자동 분류</h2>
+      <h2>2. 커스텀 파일명 규칙 (키워드 &rarr; 카테고리 | 작품명)</h2>
       <p class="panel-desc">
-        수십 장의 파일을 한 번에 끌어다 놓거나 폴더 전체를 선택하면, <strong>파일명과 이미지 비율(세로 2:3 vs 가로 16:9)</strong>을 분석해 같은 작품끼리 묶고 역할(Poster / Before / After), 연도, 카테고리를 자동으로 채웁니다.
+        한 줄에 하나씩 <code>키워드 =&gt; 카테고리(set-extension | full-matte | 3d-env) | 표시할 작품명</code> 형식으로 적어두면 업로드 시 자동으로 매칭됩니다.
+      </p>
+      <div class="field">
+        <textarea id="rulesText">hotd =&gt; set-extension | HOUSE OF THE DRAGON S3
+iceage =&gt; 3d-env | ICE AGE 6: BOILING POINT
+dune =&gt; set-extension | DUNE: PART TWO
+fullmatte =&gt; full-matte |</textarea>
+      </div>
+      <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" class="btn-ghost" id="reclassifyBtn">규칙 저장 및 대기열 재분류</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. 이미지 대량 드래그 &amp; AI 비전 자동 분석</h2>
+      <p class="panel-desc">
+        파일 여러 장이나 폴더를 끌어다 놓은 뒤, <strong>AI 비전으로 카테고리·설명 자동 작성</strong>을 누르면 이미지를 직접 보고 요약과 Step 01~03 브레이크다운을 채워줍니다.
       </p>
 
       <div class="dropzone" id="dropzone">
         <strong>여기에 포트폴리오 이미지 여러 장을 드래그하거나 클릭해서 선택하세요</strong>
-        <p>지원 규칙 예시: <code>DunePart2_2024_poster.jpg</code>, <code>DunePart2_before.jpg</code>, <code>DunePart2_after_setext.jpg</code></p>
+        <p>세로 비율 또는 <code>_poster</code> &rarr; Poster / <code>_before</code> &rarr; Before / <code>_after</code> &rarr; After 자동 배정</p>
         <input id="bulkInput" type="file" accept="image/*" multiple style="display: none;" />
       </div>
 
       <div style="margin-top: 0.85rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
         <button type="button" class="btn-ghost" id="selectFolderBtn">폴더 통째로 선택하기</button>
         <input id="folderInput" type="file" webkitdirectory directory multiple style="display: none;" />
+        <button type="button" class="btn" id="aiAnalyzeBtn" disabled>AI 비전으로 카테고리·설명 자동 작성</button>
         <button type="button" class="btn" id="uploadAllBtn" disabled>대기열 전체 일괄 업로드 (0건)</button>
         <button type="button" class="btn-ghost" id="clearQueueBtn">대기열 비우기</button>
-      </div>
-
-      <div class="rule-pills">
-        <span class="pill">세로 비율(높이 &gt; 너비) 또는 <code>_poster</code> &rarr; <strong>Poster 자동 지정</strong></span>
-        <span class="pill"><code>_before</code> / <code>_plate</code> / <code>_orig</code> &rarr; <strong>Before 자동 지정</strong></span>
-        <span class="pill"><code>_after</code> / <code>_final</code> / <code>_dmp</code> &rarr; <strong>After 자동 지정</strong></span>
-        <span class="pill"><code>_full</code> &rarr; Full Matte / <code>_3d</code> &rarr; 3D Env / 그 외 &rarr; Set Extension</span>
-        <span class="pill">파일명 내 <code>2014~2029</code> &rarr; <strong>개봉 연도 자동 추출</strong></span>
       </div>
 
       <div class="progress-wrap" id="progressWrap">
@@ -343,7 +332,7 @@
     </div>
 
     <div class="panel">
-      <h2>3. Supabase에 등록된 포트폴리오 (<span id="dbCount">0</span>건)</h2>
+      <h2>4. Supabase에 등록된 포트폴리오 (<span id="dbCount">0</span>건)</h2>
       <div class="item-list" id="adminList"></div>
     </div>
   </main>
@@ -357,9 +346,12 @@
     const urlEl = document.getElementById("sbUrl");
     const keyEl = document.getElementById("sbKey");
     const bucketEl = document.getElementById("sbBucket");
+    const geminiEl = document.getElementById("geminiKey");
+    const rulesEl = document.getElementById("rulesText");
     const statusEl = document.getElementById("status");
     const queueListEl = document.getElementById("queueList");
     const adminListEl = document.getElementById("adminList");
+    const aiAnalyzeBtn = document.getElementById("aiAnalyzeBtn");
     const uploadAllBtn = document.getElementById("uploadAllBtn");
     const progressWrap = document.getElementById("progressWrap");
     const progressBar = document.getElementById("progressBar");
@@ -367,6 +359,10 @@
     urlEl.value = localStorage.getItem("dmp_sb_url") || DEFAULT_URL;
     keyEl.value = localStorage.getItem("dmp_sb_key") || DEFAULT_KEY;
     bucketEl.value = localStorage.getItem("dmp_sb_bucket") || "portfolio-images";
+    geminiEl.value = localStorage.getItem("dmp_gemini_key") || "";
+    if (localStorage.getItem("dmp_filename_rules")) {
+      rulesEl.value = localStorage.getItem("dmp_filename_rules");
+    }
 
     let supabase = null;
     let queueGroups = [];
@@ -376,24 +372,42 @@
       const url = (urlEl.value || "").trim() || DEFAULT_URL;
       const key = (keyEl.value || "").trim() || DEFAULT_KEY;
       const bucket = (bucketEl.value || "portfolio-images").trim();
+      const gemKey = (geminiEl.value || "").trim();
+
       localStorage.setItem("dmp_sb_url", url);
       localStorage.setItem("dmp_sb_key", key);
       localStorage.setItem("dmp_sb_bucket", bucket);
+      localStorage.setItem("dmp_gemini_key", gemKey);
+      localStorage.setItem("dmp_filename_rules", rulesEl.value);
+
       supabase = createClient(url, key);
       statusEl.textContent = `Supabase 연결됨 (Bucket: ${bucket})`;
       return supabase;
+    }
+
+    function parseCustomRules() {
+      return rulesEl.value
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.includes("=>"))
+        .map((line) => {
+          const [kwPart, restPart] = line.split("=>");
+          const [catPart, titlePart] = (restPart || "").split("|");
+          return {
+            keyword: (kwPart || "").trim().toLowerCase(),
+            category: (catPart || "").trim(),
+            title: (titlePart || "").trim()
+          };
+        })
+        .filter((r) => r.keyword);
     }
 
     function readImageDimensions(file) {
       return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => {
-          resolve({ width: img.naturalWidth, height: img.naturalHeight, previewUrl: url });
-        };
-        img.onerror = () => {
-          resolve({ width: 1920, height: 1080, previewUrl: url });
-        };
+        img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight, previewUrl: url });
+        img.onerror = () => resolve({ width: 1920, height: 1080, previewUrl: url });
         img.src = url;
       });
     }
@@ -401,8 +415,8 @@
     function classifyFilename(rawName, width, height, folderName = "") {
       const base = rawName.replace(/\.[^.]+$/, "");
       const combined = `${folderName} ${base}`.toLowerCase();
+      const customRules = parseCustomRules();
 
-      // 1. 역할(poster / before / after) 판별
       let slot = "after";
       if (/(poster|cover|keyart|vertical|포스터)/i.test(base) || height > width * 1.15) {
         slot = "poster";
@@ -412,21 +426,16 @@
         slot = "after";
       }
 
-      // 2. 카테고리 자동 판별
       let category = "set-extension";
       if (/(full[-_ ]?matte|fullmatte|fullcg|풀매트)/i.test(combined)) {
         category = "full-matte";
       } else if (/(3d|2\.5d|env|environment|projection|maya|blender|unreal|ue5)/i.test(combined)) {
         category = "3d-env";
-      } else if (/(set[-_ ]?ext|extension|matte|dmp)/i.test(combined)) {
-        category = "set-extension";
       }
 
-      // 3. 연도 자동 추출 (2010 ~ 2029)
       const yearMatch = `${folderName} ${base}`.match(/(20[12]\d)/);
       const releaseYear = yearMatch ? yearMatch[1] : "";
 
-      // 4. 작품 그룹 키 및 제목 정제
       let clean = (folderName && folderName !== "portfolio" ? folderName : base)
         .replace(/(20[12]\d)/g, "")
         .replace(/[-_ .]*(poster|cover|keyart|vertical|before|plate|orig|original|raw|after|final|dmp|comp|finished|set[-_ ]?ext|set[-_ ]?extension|full[-_ ]?matte|3d|2\.5d|env|environment|shot\d+|sh\d+|v\d+)[-_ .]*/gi, " ")
@@ -436,12 +445,21 @@
 
       if (!clean) clean = base;
 
-      const title = clean
+      let title = clean
         .split(" ")
         .map((w) => (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
         .join(" ");
 
-      const groupKey = clean.toLowerCase().replace(/[^a-z0-9가-힣]/g, "") || base.toLowerCase();
+      let groupKey = clean.toLowerCase().replace(/[^a-z0-9가-힣]/g, "") || base.toLowerCase();
+
+      const matchedRule = customRules.find((r) => combined.includes(r.keyword));
+      if (matchedRule) {
+        if (matchedRule.category) category = matchedRule.category;
+        if (matchedRule.title) {
+          title = matchedRule.title;
+          groupKey = matchedRule.keyword;
+        }
+      }
 
       return { slot, category, releaseYear, title, groupKey, resolution: `${width} × ${height}` };
     }
@@ -466,10 +484,13 @@
             title: info.title,
             releaseYear: info.releaseYear,
             category: info.category,
-            role: document.getElementById("defaultRole").value.trim() || "Digital Matte Painter",
-            tools: document.getElementById("defaultTools").value.trim() || "Photoshop, Nuke, Blender",
+            role: "Digital Matte Painter",
+            tools: "Photoshop, Nuke, Blender",
             resolution: info.resolution,
-            summary: `${info.title} — ${info.category} 작업 샷입니다.`,
+            summary: `${info.title} 환경 매트 페인팅 작업 샷입니다.`,
+            step1_desc: "원본 플레이트 클린업 및 라이팅 키 설정",
+            step2_desc: "3D 블록아웃 및 카메라 프로젝션 세팅",
+            step3_desc: "디지털 매트 페인팅 오버페인트 및 대기 원근 합성",
             poster: null,
             before: null,
             after: null,
@@ -479,28 +500,156 @@
         }
 
         if (!group.releaseYear && info.releaseYear) group.releaseYear = info.releaseYear;
-        if (info.category !== "set-extension") group.category = info.category;
+        group.category = info.category;
 
-        // 같은 슬롯이 이미 차 있으면 비어있는 슬롯으로 보조 배정
         let targetSlot = info.slot;
         if (group[targetSlot]) {
           if (!group.after) targetSlot = "after";
           else if (!group.before) targetSlot = "before";
           else if (!group.poster) targetSlot = "poster";
         }
-        group[targetSlot] = { file, previewUrl, name: file.name };
+        group[targetSlot] = { file, previewUrl, name: file.name, folderName };
         if (targetSlot === "after") group.resolution = info.resolution;
       }
 
       renderQueue();
-      statusEl.textContent = `자동 분류 완료: 총 ${queueGroups.length}개 프로젝트 그룹으로 묶였습니다. 필요시 수정 후 일괄 업로드하세요.`;
+      statusEl.textContent = `자동 분류 완료: 총 ${queueGroups.length}개 프로젝트 그룹 생성`;
+    }
+
+    function reclassifyExistingQueue() {
+      const allEntries = [];
+      for (const g of queueGroups) {
+        for (const slot of ["poster", "before", "after"]) {
+          if (g[slot]) allEntries.push({ ...g[slot], width: 1920, height: 1080 });
+        }
+      }
+      queueGroups = [];
+      for (const entry of allEntries) {
+        const info = classifyFilename(entry.name, entry.width, entry.height, entry.folderName || "");
+        let group = queueGroups.find((g) => g.groupKey === info.groupKey);
+        if (!group) {
+          group = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            groupKey: info.groupKey,
+            title: info.title,
+            releaseYear: info.releaseYear,
+            category: info.category,
+            role: "Digital Matte Painter",
+            tools: "Photoshop, Nuke, Blender",
+            resolution: info.resolution,
+            summary: `${info.title} 환경 매트 페인팅 작업 샷입니다.`,
+            step1_desc: "원본 플레이트 클린업 및 라이팅 키 설정",
+            step2_desc: "3D 블록아웃 및 카메라 프로젝션 세팅",
+            step3_desc: "디지털 매트 페인팅 오버페인트 및 대기 원근 합성",
+            poster: null,
+            before: null,
+            after: null,
+            status: "대기 중"
+          };
+          queueGroups.push(group);
+        }
+        let targetSlot = info.slot;
+        if (group[targetSlot]) {
+          if (!group.after) targetSlot = "after";
+          else if (!group.before) targetSlot = "before";
+          else if (!group.poster) targetSlot = "poster";
+        }
+        group[targetSlot] = entry;
+      }
+      renderQueue();
+      statusEl.textContent = "커스텀 규칙 저장 및 대기열 재분류가 완료되었습니다.";
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          resolve(res.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function analyzeWithGeminiVision() {
+      initClient();
+      const apiKey = (geminiEl.value || "").trim();
+      if (!apiKey) {
+        statusEl.textContent = "1번 항목에 Gemini API Key를 먼저 입력해 주세요.";
+        return;
+      }
+      if (!queueGroups.length) return;
+
+      aiAnalyzeBtn.disabled = true;
+      for (let i = 0; i < queueGroups.length; i++) {
+        const g = queueGroups[i];
+        const targetImg = g.after || g.poster || g.before;
+        if (!targetImg || !targetImg.file) continue;
+
+        g.status = "AI 분석 중...";
+        renderQueue();
+
+        try {
+          const base64Data = await fileToBase64(targetImg.file);
+          const mimeType = targetImg.file.type || "image/jpeg";
+
+          const prompt = `당신은 VFX 스튜디오의 Digital Matte Painter 감독입니다.
+이 이미지를 분석해 포트폴리오 DB용 JSON만 반환하세요. 마크다운 코드블록 없이 순수 JSON 객체만 출력하세요.
+필드 형식:
+{
+  "category": "set-extension" | "full-matte" | "3d-env",
+  "summary": "장면 구성, 조명, 공간 확장을 설명하는 한국어 한 줄 요약",
+  "step1_desc": "플레이트 클린업 및 콘셉트/라이팅 키 한국어 설명",
+  "step2_desc": "3D 블록아웃 및 카메라 프로젝션 한국어 설명",
+  "step3_desc": "오버페인팅 및 대기 원근/합성 한국어 설명"
+}`;
+
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inline_data: { mime_type: mimeType, data: base64Data } }
+                  ]
+                }]
+              })
+            }
+          );
+
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const cleanedJson = rawText.replace(/```json|```/gi, "").trim();
+          const parsed = JSON.parse(cleanedJson);
+
+          if (["set-extension", "full-matte", "3d-env"].includes(parsed.category)) {
+            g.category = parsed.category;
+          }
+          if (parsed.summary) g.summary = parsed.summary;
+          if (parsed.step1_desc) g.step1_desc = parsed.step1_desc;
+          if (parsed.step2_desc) g.step2_desc = parsed.step2_desc;
+          if (parsed.step3_desc) g.step3_desc = parsed.step3_desc;
+          g.status = "AI 분석 완료";
+        } catch (err) {
+          g.status = `AI 오류: ${err.message}`;
+        }
+        renderQueue();
+      }
+      aiAnalyzeBtn.disabled = false;
+      statusEl.textContent = "AI 비전 자동 분석이 끝났습니다. 내용을 확인한 뒤 일괄 업로드하세요.";
     }
 
     function renderQueue() {
-      uploadAllBtn.disabled = queueGroups.length === 0;
+      const hasItems = queueGroups.length > 0;
+      aiAnalyzeBtn.disabled = !hasItems;
+      uploadAllBtn.disabled = !hasItems;
       uploadAllBtn.textContent = `대기열 전체 일괄 업로드 (${queueGroups.length}건)`;
 
-      if (!queueGroups.length) {
+      if (!hasItems) {
         queueListEl.innerHTML = "";
         return;
       }
@@ -524,7 +673,7 @@
 
           <div class="queue-fields">
             <div class="field">
-              <label>자동 추출 제목</label>
+              <label>작품 제목</label>
               <input type="text" data-field="title" data-idx="${idx}" value="${g.title}" />
             </div>
             <div class="field">
@@ -532,7 +681,7 @@
               <input type="text" data-field="releaseYear" data-idx="${idx}" value="${g.releaseYear}" placeholder="2026" />
             </div>
             <div class="field">
-              <label>자동 분류 카테고리</label>
+              <label>카테고리</label>
               <select data-field="category" data-idx="${idx}">
                 <option value="set-extension" ${g.category === "set-extension" ? "selected" : ""}>Set Extension</option>
                 <option value="full-matte" ${g.category === "full-matte" ? "selected" : ""}>Full Matte</option>
@@ -540,13 +689,13 @@
               </select>
             </div>
             <div class="field">
-              <label>해상도 / 툴</label>
-              <input type="text" data-field="tools" data-idx="${idx}" value="${g.tools}" />
+              <label>한 줄 요약 (AI / 수동)</label>
+              <input type="text" data-field="summary" data-idx="${idx}" value="${g.summary}" />
             </div>
           </div>
 
           <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
-            <span class="badge-state ${g.status === "완료" ? "done" : g.status.startsWith("오류") ? "err" : ""}">${g.status}</span>
+            <span class="badge-state ${g.status === "완료" ? "done" : g.status.includes("오류") ? "err" : ""}">${g.status}</span>
             <button type="button" class="btn-danger" data-remove="${idx}">제외</button>
           </div>
         </div>
@@ -612,9 +761,9 @@
             poster_url: posterUrl || afterUrl || beforeUrl,
             before_url: beforeUrl || afterUrl || posterUrl,
             after_url: afterUrl || beforeUrl || posterUrl,
-            step1_desc: "촬영 플레이트 클린업 및 컬러 키 설정",
-            step2_desc: "3D 프록시 모델링 및 2.5D 카메라 프로젝션",
-            step3_desc: "디지털 매트 페인팅 오버페인트 및 대기 원근 합성"
+            step1_desc: g.step1_desc,
+            step2_desc: g.step2_desc,
+            step3_desc: g.step3_desc
           };
 
           const { error } = await supabase.from("projects").insert([payload]);
@@ -651,7 +800,7 @@
         <div class="item-row">
           <div class="item-meta">
             <strong>${item.title} ${item.release_year ? `(${item.release_year})` : ""}</strong>
-            <p>${item.category} &bull; ${item.resolution || ""} &bull; ${item.tools || ""}</p>
+            <p>${item.category} &bull; ${item.resolution || ""} &bull; ${item.summary || ""}</p>
           </div>
           <button type="button" class="btn-danger" data-del="${item.id}">삭제</button>
         </div>
@@ -697,6 +846,8 @@
       folderInput.value = "";
     });
 
+    document.getElementById("reclassifyBtn").addEventListener("click", reclassifyExistingQueue);
+    aiAnalyzeBtn.addEventListener("click", analyzeWithGeminiVision);
     uploadAllBtn.addEventListener("click", uploadAllQueue);
     document.getElementById("clearQueueBtn").addEventListener("click", () => {
       queueGroups = [];
