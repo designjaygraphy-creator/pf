@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Da Young Son | Portfolio Admin (Backend)</title>
+  <style>
+    :root {
+      --bg-primary: #0b0c0e;
+      --bg-secondary: #131519;
+      --bg-card: #181b20;
+      --border-color: #272b33;
+      --text-primary: #f1f3f5;
+      --text-secondary: #9ba1ab;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .title-wrap strong { font-size: 1.05rem; }
+    .title-wrap span { color: var(--accent); font-size: 0.85rem; margin-left: 0.4rem; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label { font-size: 0.82rem; color: var(--text-secondary); }
+    .field input, .field select, .field textarea {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.62rem 1.15rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .status { margin-top: 0.8rem; font-size: 0.88rem; color: #93c5fd; }
+
+    .item-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .item-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .item-meta p { font-size: 0.84rem; color: var(--text-secondary); }
+    .item-actions { display: flex; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-wrap">
+        <strong>Da Young Son</strong>
+        <span>Portfolio Backend Manager</span>
+      </div>
+      <a href="./portfolio.html" class="btn-ghost">포트폴리오 사이트 보기 &rarr;</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="panel">
+      <h2>1. Supabase 연결 설정</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="sbUrl">Project URL</label>
+          <input id="sbUrl" type="text" placeholder="https://hbgbbqvmlmtsubpptdkg.supabase.co" />
+        </div>
+        <div class="field">
+          <label for="sbKey">anon public Key</label>
+          <input id="sbKey" type="password" placeholder="eyJ..." />
+        </div>
+        <div class="field">
+          <label for="sbBucket">Storage Bucket</label>
+          <input id="sbBucket" type="text" value="portfolio-images" />
+        </div>
+      </div>
+      <div style="margin-top: 1rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" class="btn" id="connectBtn">연결 및 목록 불러오기</button>
+        <button type="button" class="btn-ghost" id="newBtn">새 프로젝트 작성 모드로 전환</button>
+      </div>
+      <div class="status" id="status">Supabase 키를 입력하고 연결하세요.</div>
+    </div>
+
+    <form class="panel" id="editorForm">
+      <h2 id="formHeading">2. 새 프로젝트 등록</h2>
+      <input type="hidden" id="editingId" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="title">프로젝트 제목 *</label>
+          <input id="title" type="text" required placeholder="예: Highland Citadel — Set Extension" />
+        </div>
+        <div class="field">
+          <label for="category">카테고리</label>
+          <select id="category">
+            <option value="set-extension">Set Extension</option>
+            <option value="full-matte">Full Matte</option>
+            <option value="3d-env">3D / 2.5D Environment</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="role">담당 역할</label>
+          <input id="role" type="text" value="Digital Matte Painter" />
+        </div>
+        <div class="field">
+          <label for="tools">사용 툴</label>
+          <input id="tools" type="text" value="Photoshop, Nuke, Blender" />
+        </div>
+        <div class="field">
+          <label for="resolution">해상도</label>
+          <input id="resolution" type="text" value="4096 × 2160 (4K)" />
+        </div>
+        <div class="field">
+          <label for="beforeFile">Before 이미지 (Original Plate)</label>
+          <input id="beforeFile" type="file" accept="image/*" />
+        </div>
+        <div class="field">
+          <label for="afterFile">After 이미지 (Final DMP)</label>
+          <input id="afterFile" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top: 1rem;">
+        <div class="field">
+          <label for="summary">한 줄 요약</label>
+          <textarea id="summary"></textarea>
+        </div>
+        <div class="field">
+          <label for="step1">Step 01 설명</label>
+          <textarea id="step1"></textarea>
+        </div>
+        <div class="field">
+          <label for="step2">Step 02 설명</label>
+          <textarea id="step2"></textarea>
+        </div>
+        <div class="field">
+          <label for="step3">Step 03 설명</label>
+          <textarea id="step3"></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.2rem; display: flex; gap: 0.6rem;">
+        <button type="submit" class="btn" id="submitBtn">저장 및 이미지 업로드</button>
+      </div>
+    </form>
+
+    <div class="panel">
+      <h2>3. 등록된 프로젝트 관리</h2>
+      <div class="item-list" id="adminList"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // 원하시면 아래 기본값을 채워두세요.
+    const DEFAULT_URL = "https://hbgbbqvmlmtsubpptdkg.supabase.co";
+    const DEFAULT_KEY = "여기에_복사한_anon_public_key_입력";
+
+    const urlEl = document.getElementById("sbUrl");
+    const keyEl = document.getElementById("sbKey");
+    const bucketEl = document.getElementById("sbBucket");
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("adminList");
+
+    urlEl.value = localStorage.getItem("dmp_sb_url") || DEFAULT_URL;
+    const savedKey = localStorage.getItem("dmp_sb_key") || DEFAULT_KEY;
+    if (savedKey && savedKey !== "여기에_복사한_anon_public_key_입력") keyEl.value = savedKey;
+    bucketEl.value = localStorage.getItem("dmp_sb_bucket") || "portfolio-images";
+
+    let supabase = null;
+    let items = [];
+    let currentEditItem = null;
+
+    function initClient(showMsg = true) {
+      const url = (urlEl.value || "").trim() || DEFAULT_URL;
+      const key = (keyEl.value || "").trim() || DEFAULT_KEY;
+      const bucket = (bucketEl.value || "portfolio-images").trim();
+
+      localStorage.setItem("dmp_sb_url", url);
+      localStorage.setItem("dmp_sb_bucket", bucket);
+      if (key && key !== "여기에_복사한_anon_public_key_입력") localStorage.setItem("dmp_sb_key", key);
+
+      if (!url || !key || key === "여기에_복사한_anon_public_key_입력") {
+        supabase = null;
+        if (showMsg) statusEl.textContent = "anon public key를 입력해 주세요.";
+        return false;
+      }
+
+      supabase = createClient(url, key);
+      if (showMsg) statusEl.textContent = `연결됨 (Bucket: ${bucket})`;
+      return true;
+    }
+
+    async function fetchItems() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) {
+        statusEl.textContent = `불러오기 실패: ${error.message}`;
+        return;
+      }
+      items = data || [];
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      if (!items.length) {
+        listEl.innerHTML = `<p style="color: var(--text-secondary); font-size: 0.9rem;">등록된 프로젝트가 없습니다.</p>`;
+        return;
+      }
+      listEl.innerHTML = items.map((item) => `
+        <div class="item-row">
+          <div class="item-meta">
+            <strong>${item.title}</strong>
+            <p>${item.category} &bull; ${item.tools || ""}</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn-edit" data-edit="${item.id}">수정</button>
+            <button type="button" class="btn-danger" data-del="${item.id}">삭제</button>
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = items.find((x) => String(x.id) === String(btn.dataset.edit));
+          if (!target) return;
+          currentEditItem = target;
+          document.getElementById("editingId").value = target.id;
+          document.getElementById("formHeading").textContent = `2. 프로젝트 수정 — ${target.title}`;
+          document.getElementById("title").value = target.title || "";
+          document.getElementById("category").value = target.category || "set-extension";
+          document.getElementById("role").value = target.role || "";
+          document.getElementById("tools").value = target.tools || "";
+          document.getElementById("resolution").value = target.resolution || "";
+          document.getElementById("summary").value = target.summary || "";
+          document.getElementById("step1").value = target.step1_desc || "";
+          document.getElementById("step2").value = target.step2_desc || "";
+          document.getElementById("step3").value = target.step3_desc || "";
+          document.getElementById("editorForm").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      listEl.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!supabase) return;
+          if (!confirm("이 프로젝트를 삭제하시겠습니까?")) return;
+          const { error } = await supabase.from("projects").delete().eq("id", btn.dataset.del);
+          if (error) {
+            statusEl.textContent = `삭제 실패: ${error.message}`;
+            return;
+          }
+          statusEl.textContent = "삭제되었습니다.";
+          await fetchItems();
+        });
+      });
+    }
+
+    async function uploadFile(file, folder) {
+      if (!file) return null;
+      const bucket = (bucketEl.value || "portfolio-images").trim();
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    function resetEditor() {
+      currentEditItem = null;
+      document.getElementById("editingId").value = "";
+      document.getElementById("formHeading").textContent = "2. 새 프로젝트 등록";
+      document.getElementById("editorForm").reset();
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      if (initClient(true)) await fetchItems();
+    });
+
+    document.getElementById("newBtn").addEventListener("click", resetEditor);
+
+    document.getElementById("editorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!initClient(false)) {
+        statusEl.textContent = "먼저 Supabase Project URL과 anon public key를 입력해 주세요.";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "저장 중...";
+        const beforeFile = document.getElementById("beforeFile").files[0];
+        const afterFile = document.getElementById("afterFile").files[0];
+
+        const uploadedBefore = await uploadFile(beforeFile, "before");
+        const uploadedAfter = await uploadFile(afterFile, "after");
+
+        const payload = {
+          title: document.getElementById("title").value.trim(),
+          category: document.getElementById("category").value,
+          role: document.getElementById("role").value.trim(),
+          tools: document.getElementById("tools").value.trim(),
+          resolution: document.getElementById("resolution").value.trim(),
+          summary: document.getElementById("summary").value.trim(),
+          step1_desc: document.getElementById("step1").value.trim(),
+          step2_desc: document.getElementById("step2").value.trim(),
+          step3_desc: document.getElementById("step3").value.trim(),
+          before_url: uploadedBefore || (currentEditItem ? currentEditItem.before_url : null),
+          after_url: uploadedAfter || (currentEditItem ? currentEditItem.after_url : null)
+        };
+
+        const editId = document.getElementById("editingId").value;
+        if (editId) {
+          const { error } = await supabase.from("projects").update(payload).eq("id", editId);
+          if (error) throw error;
+          statusEl.textContent = "프로젝트가 수정되었습니다.";
+        } else {
+          const { error } = await supabase.from("projects").insert([payload]);
+          if (error) throw error;
+          statusEl.textContent = "새 프로젝트가 등록되었습니다.";
+        }
+
+        resetEditor();
+        await fetchItems();
+      } catch (err) {
+        statusEl.textContent = `오류: ${err.message}`;
+      }
+    });
+
+    if (initClient(false)) {
+      await fetchItems();
+    }
+  </script>
+</body>
+</html>

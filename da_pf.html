@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Da Young Son | Digital Matte Painting &amp; Environment Portfolio</title>
+  <style>
+    :root {
+      --bg-primary: #0b0c0e;
+      --bg-secondary: #131519;
+      --bg-card: #181b20;
+      --border-color: #272b33;
+      --text-primary: #f1f3f5;
+      --text-secondary: #9ba1ab;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --badge-bg: rgba(59, 130, 246, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 12, 14, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .logo {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); font-weight: 500; }
+
+    nav ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    nav a { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    nav a:hover { color: var(--text-primary); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    section { padding: 3.75rem 0; border-bottom: 1px solid var(--border-color); }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+
+    .section-title { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .section-desc { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.75rem; }
+
+    .reel-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .reel-placeholder {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #090a0d 85%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .play-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.92);
+      border: none;
+      color: #fff;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    .play-btn:hover { background: var(--accent-hover); }
+
+    .reel-meta {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .reel-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+    .filter-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .work-card:hover, .work-card.active {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .work-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #101318;
+      overflow: hidden;
+    }
+    .work-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .work-info { padding: 1rem 1.2rem; }
+    .work-info h3 { font-size: 1.03rem; margin-bottom: 0.25rem; }
+    .work-info p { font-size: 0.84rem; color: var(--text-secondary); }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .meta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+    }
+    .meta-box strong {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .ba-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+      background: #050608;
+    }
+
+    .ba-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ba-layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ba-before { clip-path: inset(0 50% 0 0); z-index: 2; }
+    .ba-after { z-index: 1; }
+
+    .ba-badge {
+      position: absolute;
+      top: 1rem;
+      z-index: 4;
+      background: rgba(11, 12, 14, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .ba-badge.left { left: 1rem; }
+    .ba-badge.right { right: 1rem; border-color: rgba(59, 130, 246, 0.55); }
+
+    .ba-divider {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 2px;
+      background: #fff;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .ba-handle {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .slider-caption {
+      margin-top: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .breakdown-grid {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.2rem;
+    }
+
+    .step-num {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-card h4 { font-size: 1rem; margin-bottom: 0.4rem; }
+    .step-card p { font-size: 0.88rem; color: var(--text-secondary); }
+
+    .about-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .about-text { max-width: 650px; }
+    .about-text p { color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    footer {
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">Da Young Son <span>| DMP</span></a>
+      <nav>
+        <ul>
+          <li><a href="#reel">Demo Reel</a></li>
+          <li><a href="#work">Selected Work</a></li>
+          <li><a href="#breakdown">Shot Breakdown</a></li>
+          <li><a href="#contact">About &amp; Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="reel">
+      <span class="section-label">2026 Showreel</span>
+      <h1 class="section-title">Digital Matte Painting &amp; Environment Reel</h1>
+      <p class="section-desc">영화 및 시리즈 VFX 환경 확장(Set Extension), 2.5D/3D 카메라 프로젝션, 풀 매트 페인팅 포트폴리오입니다.</p>
+      <div class="reel-wrapper">
+        <div class="reel-placeholder">
+          <button class="play-btn" onclick="alert('Vimeo 또는 YouTube 임베드 iframe으로 교체하세요.')" aria-label="Play Demo Reel">&#9654;</button>
+          <strong style="font-size: 1.08rem; margin-bottom: 0.25rem;">2026 DMP &amp; Environment Reel</strong>
+          <span style="color: var(--text-secondary); font-size: 0.88rem;">배포 시 Vimeo / YouTube 플레이어 iframe을 연결하세요.</span>
+        </div>
+      </div>
+      <div class="reel-meta">
+        <span><strong>Artist:</strong> Da Young Son</span>
+        <div class="reel-tags">
+          <span class="tag">Photoshop</span>
+          <span class="tag">Nuke 2.5D/3D</span>
+          <span class="tag">Blender</span>
+          <span class="tag">Maya</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <span class="section-label">Portfolio</span>
+      <h2 class="section-title">Selected Shots</h2>
+      <p class="section-desc">샷을 선택하면 아래 Before / After 슬라이더와 브레이크다운이 전환됩니다.</p>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="set-extension">Set Extension</button>
+        <button class="filter-btn" data-filter="full-matte">Full Matte</button>
+        <button class="filter-btn" data-filter="3d-env">3D / 2.5D Environment</button>
+      </div>
+      <div class="work-grid" id="workGrid"></div>
+    </section>
+
+    <section id="breakdown">
+      <span class="section-label">Shot Breakdown</span>
+      <div class="detail-header">
+        <div>
+          <h2 class="section-title" id="detailTitle">Highland Citadel — Set Extension</h2>
+          <p id="detailSummary" style="color: var(--text-secondary); font-size: 0.95rem;"></p>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><strong>Role</strong><span id="detailRole">Digital Matte Painter</span></div>
+          <div class="meta-box"><strong>Tools</strong><span id="detailTools">Photoshop, Nuke, Blender</span></div>
+          <div class="meta-box"><strong>Resolution</strong><span id="detailResolution">4096 × 2160 (4K)</span></div>
+        </div>
+      </div>
+
+      <div class="ba-container" id="baSlider" tabindex="0">
+        <span class="ba-badge left">BEFORE (Original Plate)</span>
+        <span class="ba-badge right">AFTER (Final DMP)</span>
+        <div class="ba-layer ba-after"><img id="afterImg" alt="After Final DMP" /></div>
+        <div class="ba-layer ba-before" id="baBefore"><img id="beforeImg" alt="Before Original Plate" /></div>
+        <div class="ba-divider" id="baDivider"><div class="ba-handle">&#8596;</div></div>
+      </div>
+
+      <div class="slider-caption">
+        <span>&#8592; 좌우로 드래그하거나 방향키로 원본 플레이트와 완성본을 비교해 보세요.</span>
+        <span id="sliderPercent" style="color: var(--accent); font-weight: 600;">Before 50% / After 50%</span>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 01</span>
+          <h4>Plate Cleanup &amp; Concept</h4>
+          <p id="detailStep1"></p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 02</span>
+          <h4>3D Blockout &amp; Projection</h4>
+          <p id="detailStep2"></p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 03</span>
+          <h4>Overpaint &amp; Comp</h4>
+          <p id="detailStep3"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" style="border-bottom: none;">
+      <div class="about-box">
+        <div class="about-text">
+          <span class="section-label">About Artist</span>
+          <h2 class="section-title" style="font-size: 1.4rem;">Da Young Son — Digital Matte Painter</h2>
+          <p>환경 확장(Set Extension), 2.5D/3D 카메라 프로젝션, 라이팅 및 대기 원근 통합 작업을 진행합니다.</p>
+        </div>
+        <a href="mailto:artist@example.com" class="btn-primary">이메일 문의하기</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Da Young Son Digital Matte Painting Portfolio. All rights reserved.
+  </footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // 백엔드와 동일한 Supabase 프로젝트 정보 입력
+    const SUPABASE_URL = "https://hbgbbqvmlmtsubpptdkg.supabase.co";
+    const SUPABASE_ANON_KEY = "여기에_복사한_anon_public_key_입력";
+
+    const svgSample = (label, c1, c2) =>
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+          <rect width="1200" height="675" fill="url(#g)"/>
+          <polygon points="0,490 290,260 640,420 970,210 1200,390 1200,675 0,675" fill="#0f172a" opacity="0.78"/>
+          <text x="600" y="345" fill="#f8fafc" font-size="34" font-family="sans-serif" text-anchor="middle">${label}</text>
+        </svg>`
+      );
+
+    let projects = [
+      {
+        id: "sample-1",
+        title: "Highland Citadel — Set Extension",
+        category: "set-extension",
+        role: "Digital Matte Painter",
+        tools: "Photoshop, Nuke, Blender",
+        resolution: "4096 × 2160 (4K)",
+        summary: "원본 플레이트 클린업 후 고대 성채와 원경 설산 지형을 확장한 샘플 샷입니다.",
+        before_url: svgSample("BEFORE — Original Plate", "#64748b", "#cbd5e1"),
+        after_url: svgSample("AFTER — Final DMP", "#0f172a", "#38bdf8"),
+        step1_desc: "촬영 플레이트 내 불필요한 요소 제거 및 컬러 키 설정",
+        step2_desc: "3D 프록시 모델링 및 카메라 투영 시차 세팅",
+        step3_desc: "오버페인팅, 대기 원근 및 그레인 합성"
+      }
+    ];
+
+    let activeFilter = "all";
+    let selectedId = projects[0].id;
+
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "여기에_복사한_anon_public_key_입력") {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data && data.length > 0) {
+        projects = data;
+        selectedId = data[0].id;
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("workGrid");
+      const list = activeFilter === "all"
+        ? projects
+        : projects.filter((p) => p.category === activeFilter);
+
+      grid.innerHTML = list.map((p) => `
+        <article class="work-card ${p.id === selectedId ? "active" : ""}" data-id="${p.id}">
+          <div class="work-thumb"><img src="${p.after_url || p.before_url || ""}" alt="${p.title}" /></div>
+          <div class="work-info">
+            <h3>${p.title}</h3>
+            <p>${p.category} &bull; ${p.tools || ""}</p>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".work-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectedId = card.dataset.id;
+          renderGrid();
+          renderDetail();
+          document.getElementById("breakdown").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderDetail() {
+      const item = projects.find((p) => p.id === selectedId) || projects[0];
+      if (!item) return;
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailSummary").textContent = item.summary || "";
+      document.getElementById("detailRole").textContent = item.role || "-";
+      document.getElementById("detailTools").textContent = item.tools || "-";
+      document.getElementById("detailResolution").textContent = item.resolution || "-";
+      document.getElementById("detailStep1").textContent = item.step1_desc || "";
+      document.getElementById("detailStep2").textContent = item.step2_desc || "";
+      document.getElementById("detailStep3").textContent = item.step3_desc || "";
+      document.getElementById("beforeImg").src = item.before_url || "";
+      document.getElementById("afterImg").src = item.after_url || "";
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    const slider = document.getElementById("baSlider");
+    const beforeLayer = document.getElementById("baBefore");
+    const divider = document.getElementById("baDivider");
+    const percentLabel = document.getElementById("sliderPercent");
+    let dragging = false;
+    let pct = 50;
+
+    function setPct(v) {
+      pct = Math.max(0, Math.min(100, v));
+      beforeLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      divider.style.left = `${pct}%`;
+      percentLabel.textContent = `Before ${Math.round(pct)}% / After ${Math.round(100 - pct)}%`;
+    }
+
+    function moveFromClientX(clientX) {
+      const rect = slider.getBoundingClientRect();
+      setPct(((clientX - rect.left) / rect.width) * 100);
+    }
+
+    slider.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      slider.setPointerCapture(e.pointerId);
+      moveFromClientX(e.clientX);
+    });
+    slider.addEventListener("pointermove", (e) => {
+      if (dragging) moveFromClientX(e.clientX);
+    });
+    slider.addEventListener("pointerup", (e) => {
+      dragging = false;
+      slider.releasePointerCapture(e.pointerId);
+    });
+    slider.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") setPct(pct - 3);
+      if (e.key === "ArrowRight") setPct(pct + 3);
+    });
+
+    renderGrid();
+    renderDetail();
+  </script>
+</body>
+</html>
