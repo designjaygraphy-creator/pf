@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -57,7 +56,7 @@
     }
     .logo span { color: var(--accent); font-weight: 500; }
 
-    nav ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    nav ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; }
     nav a { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
     nav a:hover { color: var(--text-primary); }
 
@@ -339,13 +338,14 @@
 <body>
   <header>
     <div class="nav-container">
-      <a href="#" class="logo">Da Young Son <span>| Digital Matte Painter</span></a>
+      <a href="./index.html" class="logo">Da Young Son <span>| Digital Matte Painter</span></a>
       <nav>
         <ul>
           <li><a href="#reel">Demo Reel</a></li>
           <li><a href="#work">Selected Work</a></li>
           <li><a href="#breakdown">Shot Breakdown</a></li>
           <li><a href="#contact">About &amp; Contact</a></li>
+          <li><a href="./admin.html">Admin</a></li>
         </ul>
       </nav>
     </div>
@@ -452,9 +452,8 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // 백엔드와 동일한 Supabase 프로젝트 정보 입력
     const SUPABASE_URL = "https://hbgbbqvmlmtsubpptdkg.supabase.co";
-    const SUPABASE_ANON_KEY = "여기에_복사한_anon_public_key_입력";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiZ2JicXZtbG10c3VicHB0ZGtnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDM2MzUsImV4cCI6MjExMTYxOTYzNX0.qyYY-8YKB715idW8AH8HNjBNC5Rd5ZQHEH4QSFLW_BE";
 
     const svgSample = (label, c1, c2) =>
       "data:image/svg+xml;charset=utf-8," +
