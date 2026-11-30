@@ -243,6 +243,8 @@
     }
     .item-meta p { font-size: 0.82rem; color: var(--text-secondary); }
 
+    #protectedWorkspace { display: none; }
+
     @media (max-width: 820px) {
       .queue-card { grid-template-columns: 1fr; }
     }
@@ -255,7 +257,8 @@
         <strong>Da Young Son</strong>
         <span>Bulk Upload &bull; Filename Rules &bull; AI Vision</span>
       </div>
-      <div style="display: flex; gap: 0.5rem;">
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <button type="button" class="btn-ghost" id="logoutBtn" style="display: none;">로그아웃</button>
         <a href="./index.html" class="btn-ghost">포트폴리오 사이트 보기 &rarr;</a>
       </div>
     </div>
@@ -279,61 +282,89 @@
         </div>
         <div class="field">
           <label for="geminiKey">Gemini API Key (AI 비전 자동 설명·분류용)</label>
-          <input id="AQ.Ab8RN6KQ7qTEh6SYW4KF27Jguyx_NTX6xgxlYgDCRY1awTRqIQ" type="password" placeholder="AIzaSy..." />
+          <input id="geminiKey" type="password" placeholder="AIzaSy..." />
         </div>
       </div>
       <div class="status-bar">
         <span id="status">연결 준비 중...</span>
-        <button type="button" class="btn-ghost" id="connectBtn">DB 목록 새로고침</button>
+        <button type="button" class="btn-ghost" id="saveConfigBtn">연결 설정 저장</button>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>2. 커스텀 파일명 규칙 (키워드 &rarr; 카테고리 | 작품명)</h2>
+    <div class="panel" id="loginPanel">
+      <h2>관리자 로그인 (비밀번호 보호)</h2>
       <p class="panel-desc">
-        한 줄에 하나씩 <code>키워드 =&gt; 카테고리(set-extension | full-matte | 3d-env) | 표시할 작품명</code> 형식으로 적어두면 업로드 시 자동으로 매칭됩니다.
+        Supabase Authentication에 등록된 관리자 이메일과 비밀번호로 로그인해야 업로드, 규칙 편집, 삭제 작업이 열립니다.
       </p>
-      <div class="field">
-        <textarea id="rulesText">hotd =&gt; set-extension | HOUSE OF THE DRAGON S3
+      <div class="form-grid">
+        <div class="field">
+          <label for="adminEmail">관리자 이메일</label>
+          <input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">비밀번호</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+      </div>
+      <div style="margin-top: 0.9rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" class="btn" id="loginBtn">로그인 후 관리자 열기</button>
+      </div>
+      <div class="status-bar">
+        <span id="authStatus">로그인이 필요합니다.</span>
+      </div>
+    </div>
+
+    <div id="protectedWorkspace">
+      <div class="panel">
+        <h2>2. 커스텀 파일명 규칙 (키워드 &rarr; 카테고리 | 작품명)</h2>
+        <p class="panel-desc">
+          한 줄에 하나씩 <code>키워드 =&gt; 카테고리(set-extension | full-matte | 3d-env) | 표시할 작품명</code> 형식으로 적어두면 업로드 시 자동으로 매칭됩니다.
+        </p>
+        <div class="field">
+          <textarea id="rulesText">hotd =&gt; set-extension | HOUSE OF THE DRAGON S3
 iceage =&gt; 3d-env | ICE AGE 6: BOILING POINT
 dune =&gt; set-extension | DUNE: PART TWO
 fullmatte =&gt; full-matte |</textarea>
-      </div>
-      <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
-        <button type="button" class="btn-ghost" id="reclassifyBtn">규칙 저장 및 대기열 재분류</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>3. 이미지 대량 드래그 &amp; AI 비전 자동 분석</h2>
-      <p class="panel-desc">
-        파일 여러 장이나 폴더를 끌어다 놓은 뒤, <strong>AI 비전으로 카테고리·설명 자동 작성</strong>을 누르면 이미지를 직접 보고 요약과 Step 01~03 브레이크다운을 채워줍니다.
-      </p>
-
-      <div class="dropzone" id="dropzone">
-        <strong>여기에 포트폴리오 이미지 여러 장을 드래그하거나 클릭해서 선택하세요</strong>
-        <p>세로 비율 또는 <code>_poster</code> &rarr; Poster / <code>_before</code> &rarr; Before / <code>_after</code> &rarr; After 자동 배정</p>
-        <input id="bulkInput" type="file" accept="image/*" multiple style="display: none;" />
+        </div>
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button type="button" class="btn-ghost" id="reclassifyBtn">규칙 저장 및 대기열 재분류</button>
+        </div>
       </div>
 
-      <div style="margin-top: 0.85rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-        <button type="button" class="btn-ghost" id="selectFolderBtn">폴더 통째로 선택하기</button>
-        <input id="folderInput" type="file" webkitdirectory directory multiple style="display: none;" />
-        <button type="button" class="btn" id="aiAnalyzeBtn" disabled>AI 비전으로 카테고리·설명 자동 작성</button>
-        <button type="button" class="btn" id="uploadAllBtn" disabled>대기열 전체 일괄 업로드 (0건)</button>
-        <button type="button" class="btn-ghost" id="clearQueueBtn">대기열 비우기</button>
+      <div class="panel">
+        <h2>3. 이미지 대량 드래그 &amp; AI 비전 자동 분석</h2>
+        <p class="panel-desc">
+          파일 여러 장이나 폴더를 끌어다 놓은 뒤, <strong>AI 비전으로 카테고리·설명 자동 작성</strong>을 누르면 이미지를 직접 보고 요약과 Step 01~03 브레이크다운을 채워줍니다.
+        </p>
+
+        <div class="dropzone" id="dropzone">
+          <strong>여기에 포트폴리오 이미지 여러 장을 드래그하거나 클릭해서 선택하세요</strong>
+          <p>세로 비율 또는 <code>_poster</code> &rarr; Poster / <code>_before</code> &rarr; Before / <code>_after</code> &rarr; After 자동 배정</p>
+          <input id="bulkInput" type="file" accept="image/*" multiple style="display: none;" />
+        </div>
+
+        <div style="margin-top: 0.85rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+          <button type="button" class="btn-ghost" id="selectFolderBtn">폴더 통째로 선택하기</button>
+          <input id="folderInput" type="file" webkitdirectory directory multiple style="display: none;" />
+          <button type="button" class="btn" id="aiAnalyzeBtn" disabled>AI 비전으로 카테고리·설명 자동 작성</button>
+          <button type="button" class="btn" id="uploadAllBtn" disabled>대기열 전체 일괄 업로드 (0건)</button>
+          <button type="button" class="btn-ghost" id="clearQueueBtn">대기열 비우기</button>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="queue-list" id="queueList"></div>
       </div>
 
-      <div class="progress-wrap" id="progressWrap">
-        <div class="progress-bar" id="progressBar"></div>
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <h2 style="margin-bottom: 0;">4. Supabase에 등록된 포트폴리오 (<span id="dbCount">0</span>건)</h2>
+          <button type="button" class="btn-ghost" id="connectBtn">DB 목록 새로고침</button>
+        </div>
+        <div class="item-list" id="adminList"></div>
       </div>
-
-      <div class="queue-list" id="queueList"></div>
-    </div>
-
-    <div class="panel">
-      <h2>4. Supabase에 등록된 포트폴리오 (<span id="dbCount">0</span>건)</h2>
-      <div class="item-list" id="adminList"></div>
     </div>
   </main>
 
@@ -349,6 +380,10 @@ fullmatte =&gt; full-matte |</textarea>
     const geminiEl = document.getElementById("geminiKey");
     const rulesEl = document.getElementById("rulesText");
     const statusEl = document.getElementById("status");
+    const authStatusEl = document.getElementById("authStatus");
+    const loginPanelEl = document.getElementById("loginPanel");
+    const workspaceEl = document.getElementById("protectedWorkspace");
+    const logoutBtnEl = document.getElementById("logoutBtn");
     const queueListEl = document.getElementById("queueList");
     const adminListEl = document.getElementById("adminList");
     const aiAnalyzeBtn = document.getElementById("aiAnalyzeBtn");
@@ -360,6 +395,7 @@ fullmatte =&gt; full-matte |</textarea>
     keyEl.value = localStorage.getItem("dmp_sb_key") || DEFAULT_KEY;
     bucketEl.value = localStorage.getItem("dmp_sb_bucket") || "portfolio-images";
     geminiEl.value = localStorage.getItem("dmp_gemini_key") || "";
+    document.getElementById("adminEmail").value = localStorage.getItem("dmp_admin_email") || "";
     if (localStorage.getItem("dmp_filename_rules")) {
       rulesEl.value = localStorage.getItem("dmp_filename_rules");
     }
@@ -383,6 +419,26 @@ fullmatte =&gt; full-matte |</textarea>
       supabase = createClient(url, key);
       statusEl.textContent = `Supabase 연결됨 (Bucket: ${bucket})`;
       return supabase;
+    }
+
+    async function syncAuthState() {
+      if (!supabase) initClient();
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) {
+        authStatusEl.textContent = `세션 확인 오류: ${error.message}`;
+        return;
+      }
+      const isLoggedIn = Boolean(session && session.user);
+      loginPanelEl.style.display = isLoggedIn ? "none" : "block";
+      workspaceEl.style.display = isLoggedIn ? "block" : "none";
+      logoutBtnEl.style.display = isLoggedIn ? "inline-block" : "none";
+
+      if (isLoggedIn) {
+        authStatusEl.textContent = `로그인됨: ${session.user.email}`;
+        await fetchDbItems();
+      } else {
+        authStatusEl.textContent = "로그인이 필요합니다.";
+      }
     }
 
     function parseCustomRules() {
@@ -517,6 +573,7 @@ fullmatte =&gt; full-matte |</textarea>
     }
 
     function reclassifyExistingQueue() {
+      localStorage.setItem("dmp_filename_rules", rulesEl.value);
       const allEntries = [];
       for (const g of queueGroups) {
         for (const slot of ["poster", "before", "after"]) {
@@ -767,97 +824,3 @@ fullmatte =&gt; full-matte |</textarea>
           };
 
           const { error } = await supabase.from("projects").insert([payload]);
-          if (error) throw error;
-
-          g.status = "완료";
-          completed++;
-        } catch (err) {
-          g.status = `오류: ${err.message}`;
-        }
-
-        progressBar.style.width = `${Math.round(((i + 1) / queueGroups.length) * 100)}%`;
-        renderQueue();
-      }
-
-      statusEl.textContent = `일괄 업로드 완료: ${completed} / ${queueGroups.length}건 성공`;
-      uploadAllBtn.disabled = false;
-      await fetchDbItems();
-    }
-
-    async function fetchDbItems() {
-      if (!supabase) initClient();
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) {
-        statusEl.textContent = `목록 조회 실패: ${error.message}`;
-        return;
-      }
-      dbItems = data || [];
-      document.getElementById("dbCount").textContent = dbItems.length;
-      adminListEl.innerHTML = dbItems.map((item) => `
-        <div class="item-row">
-          <div class="item-meta">
-            <strong>${item.title} ${item.release_year ? `(${item.release_year})` : ""}</strong>
-            <p>${item.category} &bull; ${item.resolution || ""} &bull; ${item.summary || ""}</p>
-          </div>
-          <button type="button" class="btn-danger" data-del="${item.id}">삭제</button>
-        </div>
-      `).join("");
-
-      adminListEl.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm("이 항목을 삭제하시겠습니까?")) return;
-          const { error: delErr } = await supabase.from("projects").delete().eq("id", btn.dataset.del);
-          if (delErr) {
-            statusEl.textContent = `삭제 실패: ${delErr.message}`;
-            return;
-          }
-          await fetchDbItems();
-        });
-      });
-    }
-
-    const dropzone = document.getElementById("dropzone");
-    const bulkInput = document.getElementById("bulkInput");
-    const folderInput = document.getElementById("folderInput");
-
-    dropzone.addEventListener("click", () => bulkInput.click());
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-    dropzone.addEventListener("drop", async (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-      await handleFiles(e.dataTransfer.files);
-    });
-
-    bulkInput.addEventListener("change", async (e) => {
-      await handleFiles(e.target.files);
-      bulkInput.value = "";
-    });
-
-    document.getElementById("selectFolderBtn").addEventListener("click", () => folderInput.click());
-    folderInput.addEventListener("change", async (e) => {
-      await handleFiles(e.target.files);
-      folderInput.value = "";
-    });
-
-    document.getElementById("reclassifyBtn").addEventListener("click", reclassifyExistingQueue);
-    aiAnalyzeBtn.addEventListener("click", analyzeWithGeminiVision);
-    uploadAllBtn.addEventListener("click", uploadAllQueue);
-    document.getElementById("clearQueueBtn").addEventListener("click", () => {
-      queueGroups = [];
-      progressWrap.style.display = "none";
-      renderQueue();
-    });
-    document.getElementById("connectBtn").addEventListener("click", fetchDbItems);
-
-    initClient();
-    await fetchDbItems();
-  </script>
-</body>
-</html>
